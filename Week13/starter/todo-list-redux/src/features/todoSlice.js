@@ -1,5 +1,19 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+//I would choose Context with useReducer because
+// serval components share the tools, but the app's
+// state and update rules are still failry simple
+//and using Context with useReducer would make it easier and clean.
+//If there were new components or features to be added
+// like a history I would use redux because reduc does
+// really well with time and history
+//There are 5 await calls, 1 in App.jsx, 1 in TodoCreate.jsx, and 3 in TodoItem.jsx.
+//When I stop the server and deleted a submitted list, nothing happens be it in the api
+// or the redux. Instead an error message pops up in the console.
+// I think the todo should remain visible and the app
+// should show a clear message that indicates the delection
+//  to be a failre like a error check.
+
 const todoSlice = createSlice({
   name: "todos",
   //Three things, and only one of them is the todos. isLoading and error
@@ -39,8 +53,7 @@ const todoSlice = createSlice({
       const todo = state.items.find((item) => item.id === updated.id);
 
       if (todo) {
-        //Immer again. Change the one we found and leave the rest alone
-        todo.title = updated.title;
+        Object.assign(todo, updated);
       }
     },
   },
@@ -60,6 +73,9 @@ export const {
 export const selectTodos = (state) => state.todos.items;
 export const selectIsLoading = (state) => state.todos.isLoading;
 export const selectError = (state) => state.todos.error;
-export const selectTodoCount = (state) => state.todos.items.length;
+export const selectTodoCount = (state) =>
+  state.todos.items.filter((todo) => !todo.done).length;
+export const selectTodoIds = (state) =>
+  state.todos.items.map((todo) => todo.id);
 
 export default todoSlice.reducer;

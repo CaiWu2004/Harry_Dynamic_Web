@@ -1,13 +1,15 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { memo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import TodoEdit from "./TodoEdit";
 // import useTodosContext from "../hooks/use-todos-context";
-import { deleteTodo, updateTodo } from "../api";
+import { deleteTodo, updateTodo, updateTodoDone } from "../api";
 import { todoRemoved, todoUpdated } from "../features/todoSlice";
 
-const TodoItem = (props) => {
-  const { todo } = props;
+const TodoItem = ({ id }) => {
   const dispatch = useDispatch();
+  const todo = useSelector((state) =>
+    state.todos.items.find((item) => item.id === id),
+  );
   //Local state, and still correct. Redux is for things other  components
   //need. Nobody else cares whether this row is being edited.
   const [showEdit, setShowEdit] = useState(false);
@@ -27,13 +29,32 @@ const TodoItem = (props) => {
     setShowEdit(false);
   };
 
+  const handleDoneChange = async (event) => {
+    const updated = await updateTodoDone(todo.id, event.target.checked);
+    dispatch(todoUpdated(updated));
+  };
+
+  if (!todo) {
+    return null;
+  }
+
   if (showEdit) {
     return <TodoEdit todo={todo} onSubmit={handleSubmit} />;
   }
 
   return (
     <div className="flex items-center justify-between border-b border-gray-200 py-3">
-      <span>{todo.title}</span>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={Boolean(todo.done)}
+          onChange={handleDoneChange}
+          aria-label={`Mark "${todo.title}" as done`}
+        />
+        <span className={todo.done ? "line-through text-gray-500" : ""}>
+          {todo.title}
+        </span>
+      </label>
       <div className="flex gap-3 text-sm">
         <button onClick={handleEditClick} className="text-blue-700">
           edit
@@ -46,4 +67,4 @@ const TodoItem = (props) => {
   );
 };
 
-export default TodoItem;
+export default memo(TodoItem);

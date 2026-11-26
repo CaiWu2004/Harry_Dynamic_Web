@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import TodoCreate from "./components/TodoCreate";
 import TodoList from "./components/TodoList";
-import useTodosContext from "./hooks/use-todos-context";
+// import useTodosContext from "./hooks/use-todos-context";
 import {
   todosLoaded,
   loadingFailed,
@@ -57,7 +57,7 @@ const App = () => {
       )}
 
       <p className="mt-6 text-sm text-gray-500">
-        {count} {count === 1 ? "thing" : "things"} to do
+        {count} {count === 1 ? "thing" : "things"} left
       </p>
     </div>
   );

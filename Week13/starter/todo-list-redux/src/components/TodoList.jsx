@@ -1,7 +1,7 @@
 import { useSelector } from "react-redux";
 import TodoItem from "./TodoItem";
 // import useTodosContext from '../hooks/use-todos-context'
-import { selectTodos } from "../features/todoSlice";
+import { selectTodoIds } from "../features/todoSlice";
 
 const TodoList = () => {
   // no props at all. TodoList was passing onDelete and onEdit straight
@@ -9,10 +9,10 @@ const TodoList = () => {
   // and it is gone now.
   // const { todos } = useTodosContext();
 
-  const todos = useSelector(selectTodos);
+  const todoIds = useSelector(selectTodoIds);
 
-  const renderedTodos = todos.map((todo) => {
-    return <TodoItem key={todo.id} todo={todo} />;
+  const renderedTodos = todoIds.map((id) => {
+    return <TodoItem key={id} id={id} />;
   });
 
   return <div>{renderedTodos}</div>;
