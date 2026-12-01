@@ -1,0 +1,126 @@
+// Bookshelf: draws every recipe as a book standing on a shelf, and opens the
+// clicked one in <RecipeFlipBook>.
+//
+// Where the data comes from (this file makes no API calls itself):
+//   db.json --(json-server, GET /recipes)--> api.js fetchRecipes()
+//   --> recipesSlice.js loadRecipes thunk --> Redux store
+//   --> App.jsx useSelector(selectRecipes) --> <Bookshelf recipes={recipes} />
+//
+// Where it pushes to: it only passes the clicked recipe down to
+// RecipeFlipbook.jsx as props. Nothing is dispatched to Redux or sent to the
+// server from here. Visual styles live in index.css under "Bookshelf".
+import { useRef, useState } from "react";
+import RecipeFlipBook from "./RecipeFlipbook";
+
+// Spine colors, reused in order (book 7 gets color 1 again).
+// The chosen color is also handed to the open book so its cover matches.
+const bookColors = [
+  "#625b9d",
+  "#3f7968",
+  "#a7553d",
+  "#99516a",
+  "#98743d",
+  "#4d7295",
+];
+
+function Bookshelf({ recipes }) {
+  // Which recipe is open (null = no book open, so the flipbook isn't rendered).
+  const [selectedRecipe, setSelectedRecipe] = useState(null);
+  // Spine color of the clicked book, passed to RecipeFlipBook as bookColor.
+  const [selectedBookColor, setSelectedBookColor] = useState(null);
+  // The clicked book's <button>, so keyboard focus can return to it on close.
+  const selectedBookRef = useRef(null);
+
+  // Heights/widths cycle like the colors so the shelf looks uneven and real.
+  const bookHeights = [330, 390, 350, 420, 365, 405];
+  const bookWidths = [72, 86, 78, 94, 80, 90];
+
+  // Clicking a book: remember the button, the recipe and its color.
+  // Setting selectedRecipe is what mounts <RecipeFlipBook> below, which
+  // starts the opening animation (book-present / book-cover-open in index.css).
+  const handleBookSelect = (recipe, index, event) => {
+    selectedBookRef.current = event.currentTarget;
+    setSelectedRecipe(recipe);
+    setSelectedBookColor(bookColors[index % bookColors.length]);
+  };
+
+  // Passed to RecipeFlipBook as onClose (called by the × button, Escape key,
+  // or a click on the dark backdrop). Unmounts the book and puts focus back
+  // on the shelf book that was opened.
+  const closeFlipbook = () => {
+    setSelectedRecipe(null);
+    setSelectedBookColor(null);
+    requestAnimationFrame(() => selectedBookRef.current?.focus());
+  };
+
+  return (
+    <section aria-label="Recipe bookshelf" className="mt-8">
+      <h2 className="mb-4 text-2xl font-bold">Your Recipes</h2>
+
+      {/* .bookcase = the shaded back wall behind the books (index.css).
+          overflow-x-auto lets the shelf scroll sideways when there are many
+          books; pt-10 leaves room above the tallest book.
+          min-h-[70vh] makes the bookcase fill most of the window, and
+          flex + justify-end keeps the books and plank at its bottom. */}
+      <div className="bookcase flex min-h-[70vh] flex-col justify-end overflow-x-auto px-4 pb-6 pt-10">
+        {/* w-max min-w-full: this wrapper is as wide as the row of books (or
+            the whole bookcase, if wider) so the plank below always spans
+            under every book, even while scrolling. */}
+        <div className="w-max min-w-full">
+          {/* The row of books. items-end lines up the bottoms of books with
+              different heights; gap-1.5 keeps books from touching. */}
+          <ul className="shelf-row m-0 flex min-w-max list-none items-end gap-1.5 px-3">
+            {recipes.map((recipe, index) => (
+              <li key={recipe.id}>
+                {/* One book. .shelf-book (index.css) draws the spine shading,
+                    the cream bands, the book's top (::before) and the hover
+                    highlight (::after). There is no movement on hover. */}
+                <button
+                  type="button"
+                  onClick={(event) => handleBookSelect(recipe, index, event)}
+                  aria-pressed={selectedRecipe?.id === recipe.id}
+                  aria-label={`Select Recipe ${recipe.title}`}
+                  className="shelf-book flex items-center justify-center px-2 text-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  style={{
+                    // --book-color is read by .shelf-book in index.css.
+                    "--book-color": bookColors[index % bookColors.length],
+                    height: `${bookHeights[index % bookHeights.length]}px`,
+                    width: `${bookWidths[index % bookWidths.length]}px`,
+                  }}
+                >
+                  {/* Title written up the spine. max-h + overflow-hidden +
+                      text-ellipsis cut long titles off with "…" so they stay
+                      inside the spine (56px leaves room for the bands). */}
+                  <span
+                    className="relative max-h-[calc(100%-56px)] overflow-hidden text-ellipsis border-y-2 border-current py-3 text-xl font-semibold"
+                    style={{
+                      writingMode: "vertical-rl",
+                      transform: "rotate(180deg)",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {recipe.title}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {/* The wooden shelf the books stand on (decorative only). */}
+          <div aria-hidden="true" className="shelf-plank" />
+        </div>
+      </div>
+
+      {/* The open book. Only rendered while a recipe is selected, so the
+          opening animation plays fresh every time a book is clicked. */}
+      {selectedRecipe && (
+        <RecipeFlipBook
+          recipe={selectedRecipe}
+          bookColor={selectedBookColor}
+          onClose={closeFlipbook}
+        />
+      )}
+    </section>
+  );
+}
+
+export default Bookshelf;

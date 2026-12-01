@@ -9,3 +9,423 @@
   --color-book-mustard: #d7ac52;
   --color-book-teal: #4f817a;
 }
+
+/* ------------------------------------------------------------------ */
+/* Bookshelf: 3D-looking books standing on a wooden plank              */
+/* Used by: src/components/Bookshelf.jsx                               */
+/* --book-color is set per book by Bookshelf.jsx (inline style).       */
+/* ------------------------------------------------------------------ */
+
+/* Back wall of the bookcase behind the books. The inset shadow makes the
+   top look recessed. Used on the scrolling wrapper in Bookshelf.jsx. */
+.bookcase {
+  border-radius: 0.375rem;
+  background: linear-gradient(#d9d1bf, #cfc6b1);
+  box-shadow: inset 0 12px 24px rgb(0 0 0 / 14%);
+}
+
+/* One book spine (the <button> in Bookshelf.jsx).
+   background-image layers, in order:
+     1. left-to-right shading so the spine looks rounded
+     2-5. thin cream bands near the top and bottom of the spine
+   background-size / background-position give each layer its size and place. */
+.shelf-book {
+  --band: rgb(242 239 228 / 55%);
+  position: relative;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--book-color);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 30%) 0,
+      rgb(255 255 255 / 16%) 16%,
+      rgb(255 255 255 / 0%) 42%,
+      rgb(0 0 0 / 8%) 72%,
+      rgb(0 0 0 / 32%) 100%
+    ),
+    linear-gradient(var(--band), var(--band)),
+    linear-gradient(var(--band), var(--band)),
+    linear-gradient(var(--band), var(--band)),
+    linear-gradient(var(--band), var(--band));
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    100% 3px,
+    100% 1px,
+    100% 1px,
+    100% 3px;
+  background-position:
+    0 0,
+    0 14px,
+    0 20px,
+    0 calc(100% - 20px),
+    0 calc(100% - 14px);
+  /* Shading stays inside each book so neighbours never overlap. */
+  box-shadow:
+    inset 2px 0 0 rgb(0 0 0 / 22%),
+    inset -2px 0 0 rgb(0 0 0 / 28%);
+}
+
+/* Top of the book: page-tops framed by the cover boards, kept within
+   the book's own width so it never spills onto the next book. */
+.shelf-book::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 7px;
+  border-radius: 2px 2px 0 0;
+  border-inline: 3px solid var(--book-color);
+  background: repeating-linear-gradient(
+    90deg,
+    #efe8d6 0 2px,
+    #ddd3bc 2px 3px
+  );
+  filter: brightness(0.92);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 100%, 0 100%);
+}
+
+/* Hover/selected highlight, no movement. */
+.shelf-book::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+.shelf-book:hover::after,
+.shelf-book[aria-pressed="true"]::after {
+  opacity: 0.08;
+}
+
+/* The wooden shelf under the books: a lighter top surface (first gradient)
+   over a darker front edge (second gradient), with a shadow beneath. */
+.shelf-plank {
+  position: relative;
+  height: 22px;
+  border-radius: 0 0 4px 4px;
+  background:
+    linear-gradient(#b5a589, #a08e70 40%, transparent 40%),
+    linear-gradient(#8a7558, #6f5d44);
+  box-shadow: 0 10px 16px rgb(0 0 0 / 22%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Recipe book: turns to face the reader, then the cover opens        */
+/* Used by: src/components/RecipeFlipbook.jsx                          */
+/* --book-color is set on .book-3d by RecipeFlipbook.jsx (inline       */
+/* style), using the color of the shelf book that was clicked.         */
+/*                                                                     */
+/* Timeline (ms): 0-650 turn to front · 550-1350 cover opens + book    */
+/* slides to center · 1350 animation layer swaps for the real spread.  */
+/* To change timing, keep the 1350ms values below in sync.             */
+/* ------------------------------------------------------------------ */
+
+/* The 3D "camera". Lower perspective = stronger 3D effect. */
+.book-scene {
+  perspective: 2200px;
+}
+
+/* The whole book (real pages + animation layer). Its size sets the open
+   spread's size; book-present (below) tilts, turns and slides it. */
+.book-3d {
+  /* Width of the book-colored border around the pages. Also used to line up
+     the cover's inside page with the left page. */
+  --case-pad: 12px;
+  position: relative;
+  width: min(1040px, 100%);
+  height: min(680px, 86vh);
+  transform-style: preserve-3d;
+  animation: book-present 1350ms both;
+}
+
+/* The hardcover holding the two pages side by side (2-column grid). */
+.book-case {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--case-pad);
+  border-radius: 6px;
+  background: var(--book-color);
+  box-shadow: 0 30px 60px rgb(0 0 0 / 35%);
+  /* Only the right half exists while the book is closed. */
+  animation: book-case-reveal 1ms linear 1350ms both;
+}
+
+/* Shared by both pages: paper color, ink text, scroll if content is long. */
+.book-page {
+  overflow-y: auto;
+  background-color: var(--color-card);
+  color: var(--color-ink);
+}
+
+/* Left side of the open book: the recipe image fills the whole page. */
+.book-page-left {
+  overflow: hidden;
+  border-radius: 3px 0 0 3px;
+}
+
+/* Square corners on the image so it fills the page edge to edge. */
+.book-page-left > * {
+  border-radius: 0;
+}
+
+/* Right page (recipe text). The gradient is a soft shadow at the spine. */
+.book-page-right {
+  border-radius: 0 3px 3px 0;
+  background-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 10%) 0,
+    transparent 12%
+  );
+}
+
+/* Animation-only layer on top of .book-case (holds the cover and page
+   edges). It ignores clicks and is hidden at 1350ms so the real pages
+   underneath can be scrolled and read. */
+.book-anim {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  animation: book-anim-hide 1ms linear 1350ms both;
+}
+
+/* Front cover, covering the right half of the book. Hinged on its left
+   edge (the spine) and swung open by book-cover-open. */
+.book-cover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateZ(3px);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: book-cover-open 800ms cubic-bezier(0.45, 0.05, 0.25, 1) 550ms both;
+}
+
+/* Both sides of the cover. backface-visibility: hidden shows only the side
+   facing the viewer, so the outside switches to the inside mid-swing. */
+.book-cover-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 6px 6px 0;
+  backface-visibility: hidden;
+}
+
+/* Outside of the cover: book color, spine shading, title. */
+.book-cover-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2.5rem;
+  background-color: var(--book-color);
+  background-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 35%) 0,
+    rgb(255 255 255 / 12%) 3%,
+    rgb(0 0 0 / 0%) 7%,
+    rgb(0 0 0 / 12%) 100%
+  );
+  color: #f2efe4;
+  font-family: Georgia, serif;
+  text-align: center;
+}
+
+/* Thin decorative frame printed on the cover. */
+.book-cover-front::before {
+  content: "";
+  position: absolute;
+  inset: 22px 22px 22px 34px;
+  border: 2px solid rgb(242 239 228 / 45%);
+  border-radius: 3px;
+}
+
+/* Inside of the cover, pre-flipped 180° so it faces forward once the cover
+   has opened. Its page (.book-cover-page) shows the recipe image. */
+.book-cover-inside {
+  transform: rotateY(180deg);
+  border-radius: 6px 0 0 6px;
+  background-color: var(--book-color);
+}
+
+/* Page on the inside of the cover, showing the same image as
+   .book-page-left so the hand-off at the end of the animation is seamless. */
+.book-cover-page {
+  position: absolute;
+  top: var(--case-pad);
+  bottom: var(--case-pad);
+  left: var(--case-pad);
+  right: 0;
+  border-radius: 3px 0 0 3px;
+  background-color: var(--color-paper);
+  background-position: center;
+  background-size: cover;
+}
+
+/* Page thickness, visible on the fore-edge while the book is angled. */
+.book-edge {
+  position: absolute;
+  top: calc(var(--case-pad) / 2);
+  bottom: calc(var(--case-pad) / 2);
+  left: 100%;
+  width: 34px;
+  transform: rotateY(90deg);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  background: repeating-linear-gradient(
+    90deg,
+    #f1ead8 0 2px,
+    #d6ccb4 2px 3px
+  );
+  animation: book-edge-hide 1ms linear 600ms both;
+}
+
+/* Whole book: fades in tilted (page edges showing), turns to face the
+   reader (0-48%), then slides from centered-closed to centered-open
+   (48-100%) while the cover opens. -25% = half of one page width. */
+@keyframes book-present {
+  0% {
+    opacity: 0;
+    transform: translateX(-25%) rotateX(14deg) rotateY(-32deg) scale(0.82);
+    animation-timing-function: ease-out;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  48% {
+    transform: translateX(-25%) rotateX(0) rotateY(0) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotateX(0) rotateY(0) scale(1);
+  }
+}
+
+/* Cover swings from closed (on the right) to open (on the left). */
+@keyframes book-cover-open {
+  from {
+    transform: rotateY(0) translateZ(3px);
+  }
+
+  to {
+    transform: rotateY(-180deg) translateZ(3px);
+  }
+}
+
+/* Keeps the left half of the real book hidden while closed, then shows it
+   all at once when the cover lands (run at 1350ms). */
+@keyframes book-case-reveal {
+  from {
+    clip-path: inset(0 0 0 50%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Hides the animation layer at the end so the real book takes over. */
+@keyframes book-anim-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Hides the page edges once the book faces front. */
+@keyframes book-edge-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Phones (under 768px): no room for two pages, so the left (image) page is
+   hidden, the text page shows the image on top instead (md:hidden in
+   RecipeFlipbook.jsx), and the cover swings open in place and fades. */
+@media (max-width: 767px) {
+  .book-3d {
+    height: 82vh;
+    animation-name: book-present-mobile;
+    animation-duration: 650ms;
+  }
+
+  .book-case {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+    animation: none;
+  }
+
+  .book-page {
+    overflow: visible;
+    background-image: none;
+    border-radius: 3px;
+  }
+
+  .book-page-left {
+    display: none;
+  }
+
+  .book-cover {
+    left: 0;
+    animation-name: book-cover-open-mobile;
+  }
+
+  .book-edge {
+    display: none;
+  }
+}
+
+/* Phone version of book-present: tilt and turn only, no slide. */
+@keyframes book-present-mobile {
+  from {
+    opacity: 0;
+    transform: rotateX(10deg) rotateY(-24deg) scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phone version of the cover: swings partly open and fades away. */
+@keyframes book-cover-open-mobile {
+  0% {
+    opacity: 1;
+    transform: rotateY(0) translateZ(3px);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotateY(-120deg) translateZ(3px);
+  }
+}
+
+/* People who turn on "reduce motion" in their system settings get the book
+   already open, with no animation. */
+@media (prefers-reduced-motion: reduce) {
+  .book-3d,
+  .book-case {
+    animation: none;
+  }
+
+  .book-anim {
+    display: none;
+  }
+}
