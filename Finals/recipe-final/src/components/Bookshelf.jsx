@@ -9,7 +9,13 @@
 // Where it pushes to: it only passes the clicked recipe down to
 // RecipeFlipbook.jsx as props. Nothing is dispatched to Redux or sent to the
 // server from here. Visual styles live in index.css under "Bookshelf".
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  deleteRecipe,
+  selectDeleteStatus,
+  selectDeleteError,
+} from "../features/recipesSlice";
 import RecipeFlipBook from "./RecipeFlipbook";
 
 // Spine colors, reused in order (book 7 gets color 1 again).
@@ -35,6 +41,12 @@ function Bookshelf({ recipes }) {
   const bookHeights = [330, 390, 350, 420, 365, 405];
   const bookWidths = [72, 86, 78, 94, 80, 90];
 
+  //delete a recipe from the library. The thunk handles the api call and the store update.
+  const dispatch = useDispatch();
+  const deleteStatus = useSelector(selectDeleteStatus);
+  const deleteError = useSelector(selectDeleteError);
+  const [contextMenu, setContextMenu] = useState(null);
+
   // Clicking a book: remember the button, the recipe and its color.
   // Setting selectedRecipe is what mounts <RecipeFlipBook> below, which
   // starts the opening animation (book-present / book-cover-open in index.css).
@@ -42,6 +54,31 @@ function Bookshelf({ recipes }) {
     selectedBookRef.current = event.currentTarget;
     setSelectedRecipe(recipe);
     setSelectedBookColor(bookColors[index % bookColors.length]);
+  };
+  //pop up that ask if you want to delete the recipe. If yes, dispatch the deleteRecipe thunk.
+  const handleBookContextMenu = (event, recipe) => {
+    event.preventDefault();
+
+    setContextMenu({
+      recipe,
+      x: Math.max(8, Math.min(event.clientX, window.innerWidth - 200)),
+      y: Math.max(8, Math.min(event.clientY, window.innerHeight - 100)),
+    });
+  };
+  //to handle delete recipe
+  const handleDeleteRecipe = () => {
+    if (!contextMenu) return;
+
+    const { recipe } = contextMenu;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the recipe "${recipe.title}"? This action cannot be undone.`,
+    );
+
+    setContextMenu(null);
+
+    if (confirmed) {
+      dispatch(deleteRecipe(recipe));
+    }
   };
 
   // Passed to RecipeFlipBook as onClose (called by the × button, Escape key,
@@ -52,6 +89,25 @@ function Bookshelf({ recipes }) {
     setSelectedBookColor(null);
     requestAnimationFrame(() => selectedBookRef.current?.focus());
   };
+
+  useEffect(() => {
+    if (!contextMenu) return undefined;
+
+    const closeOnClick = () => setContextMenu(null);
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setContextMenu(null);
+      }
+    };
+
+    window.addEventListener("click", closeOnClick);
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      window.removeEventListener("click", closeOnClick);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [contextMenu]);
 
   return (
     <section aria-label="Recipe bookshelf" className="mt-8">
@@ -78,6 +134,12 @@ function Bookshelf({ recipes }) {
                 <button
                   type="button"
                   onClick={(event) => handleBookSelect(recipe, index, event)}
+                  onContextMenu={(event) =>
+                    handleBookContextMenu(event, recipe)
+                  }
+                  ref={
+                    selectedRecipe?.id === recipe.id ? selectedBookRef : null
+                  }
                   aria-pressed={selectedRecipe?.id === recipe.id}
                   aria-label={`Select Recipe ${recipe.title}`}
                   className="shelf-book flex items-center justify-center px-2 text-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -109,7 +171,49 @@ function Bookshelf({ recipes }) {
           <div aria-hidden="true" className="shelf-plank" />
         </div>
       </div>
+      {contextMenu && (
+        <div
+          role="menu"
+          aria-label={`Actions for ${contextMenu.recipe.title}`}
+          onContextMenu={(event) => event.preventDefault()}
+          className="fixed z-[60] min-w-48 rounded border border-ink/20 bg-card p-1 text-ink shadow-xl"
+          style={{
+            left: contextMenu.x,
+            top: contextMenu.y,
+          }}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleDeleteRecipe}
+            disabled={deleteStatus === "loading"}
+            className="block w-full rounded px-3 py-2 text-left hover:bg-paper disabled:opacity-50"
+          >
+            Delete recipe
+          </button>
 
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => setContextMenu(null)}
+            className="block w-full rounded px-3 py-2 text-left hover:bg-paper"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {deleteStatus === "loading" && (
+        <p role="status" className="mt-3">
+          Deleting recipe...
+        </p>
+      )}
+
+      {deleteError && (
+        <p role="alert" className="mt-3 text-red-700">
+          Could not delete recipe: {deleteError}
+        </p>
+      )}
       {/* The open book. Only rendered while a recipe is selected, so the
           opening animation plays fresh every time a book is clicked. */}
       {selectedRecipe && (

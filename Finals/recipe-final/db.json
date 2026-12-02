@@ -1,192 +1,31 @@
 {
   "recipes": [
     {
+      "imageUrl": "",
       "title": "pasta",
-      "cookingTime": "15-30 min",
-      "ingredients": "pasta, water, tomato sauce, salt",
-      "instructions": "boil water for 2-5 minutes, toss in. the paste for 5 minuters. Boil and peel the tomamtos. Salt the water",
-      "createdAt": "2026-12-01T18:36:47.503Z",
-      "id": 1
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "canduy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["dqw", "qwd", "dqwd"],
-      "instructions": ["dqw", "qwdqw", "dqwd"],
-      "createdAt": "2026-12-01T21:32:31.060Z",
-      "id": 3
-    },
-    {
-      "imageUrl": "",
-      "title": "dqd",
       "cookingTime": "under 15 min",
-      "ingredients": ["dwqdqw"],
-      "instructions": ["dqwd"],
-      "createdAt": "2026-12-01T21:32:36.708Z",
-      "id": 4
-    },
+      "ingredients": [
+        "water",
+        "salt",
+        "pasta",
+        "tomato sauce"
+      ],
+      "instructions": [
+        "boil and salt the water",
+        "toss and cook the pasta",
+        "heat up the tomato sauce and than toss the pasta into it"
+      ],
+      "createdAt": "2026-12-02T00:58:16.002Z",
+      "id": 1
+    }
+  ],
+  "history": [
     {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
-    },
-    {
-      "imageUrl": "",
-      "title": "candy",
-      "cookingTime": "30-60 min",
-      "ingredients": ["sugar", "flour", "mint"],
-      "instructions": ["cwc", "wdwf", "wfdwe"],
-      "createdAt": "2026-12-01T19:42:00.204Z",
-      "id": 2
+      "deletedRecipeKey": 1,
+      "title": "pasta",
+      "createdAt": "2026-12-02T00:56:31.950Z",
+      "deletedAt": "2026-12-02T00:57:17.551Z",
+      "id": 1
     }
   ]
 }

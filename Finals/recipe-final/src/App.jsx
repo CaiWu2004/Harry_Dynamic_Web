@@ -8,6 +8,10 @@ import {
   selectRecipes,
   selectRecipesError,
   selectRecipesStatus,
+  loadDeletionHistory,
+  selectDeletionHistory,
+  selectDeletionHistoryStatus,
+  selectDeletionHistoryError,
 } from "./features/recipesSlice";
 
 function App() {
@@ -18,6 +22,9 @@ function App() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   // The ☰ button, so focus can go back to it after the form closes.
   const formButtonRef = useRef(null);
+  const deletionHistory = useSelector(selectDeletionHistory);
+  const deletionHistoryStatus = useSelector(selectDeletionHistoryStatus);
+  const deletionHistoryError = useSelector(selectDeletionHistoryError);
 
   // Called by RecipeForm (× button, Escape key, or after a successful save).
   // useCallback keeps the same function between renders, so the form's
@@ -39,11 +46,33 @@ function App() {
 
   useEffect(() => {
     dispatch(loadRecipes());
+    dispatch(loadDeletionHistory());
   }, [dispatch]);
 
-  const newestFirstRecipes = [...recipes].sort((first, second) => {
-    const firstTime = Date.parse(first.createdAt ?? "");
-    const secondTime = Date.parse(second.createdAt ?? "");
+  const historyEntries = [
+    ...recipes.map((recipe, index) => ({
+      id: `active-added-${recipe.id}-${index}`,
+      title: recipe.title,
+      action: "Added",
+      timestamp: recipe.createdAt,
+    })),
+    ...deletionHistory.flatMap((entry) => [
+      {
+        id: `deleted-added-${entry.id}`,
+        title: entry.title,
+        action: "Added",
+        timestamp: entry.createdAt,
+      },
+      {
+        id: `deleted-${entry.id}`,
+        title: entry.title,
+        action: "Deleted",
+        timestamp: entry.deletedAt,
+      },
+    ]),
+  ].sort((first, second) => {
+    const firstTime = Date.parse(first.timestamp ?? "");
+    const secondTime = Date.parse(second.timestamp ?? "");
 
     return (
       (Number.isFinite(secondTime) ? secondTime : 0) -
@@ -115,27 +144,38 @@ function App() {
               <main className="p-6">
                 <h1 className="mb-6 text-3xl font-bold">Recipe History</h1>
 
-                {status === "loading" && <p>Loading recipes...</p>}
-                {status === "failed" && <p role="alert">{error}</p>}
-                {status === "succeeded" && recipes.length === 0 && (
-                  <p>No recipes yet.</p>
+                {(status === "loading" ||
+                  deletionHistoryStatus === "loading") && (
+                  <p>Loading history...</p>
                 )}
 
-                {recipes.length > 0 && (
+                {status === "failed" && <p role="alert">{error}</p>}
+
+                {deletionHistoryStatus === "failed" && (
+                  <p role="alert">{deletionHistoryError}</p>
+                )}
+
+                {status === "succeeded" &&
+                  deletionHistoryStatus === "succeeded" &&
+                  historyEntries.length === 0 && <p>No recipe history yet.</p>}
+
+                {historyEntries.length > 0 && (
                   <ol className="space-y-3">
-                    {newestFirstRecipes.map((recipe) => {
-                      const timestamp = Date.parse(recipe.createdAt ?? "");
-                      const addedDate = Number.isFinite(timestamp)
+                    {historyEntries.map((entry) => {
+                      const timestamp = Date.parse(entry.timestamp ?? "");
+                      const date = Number.isFinite(timestamp)
                         ? new Date(timestamp).toLocaleString()
                         : "Date unavailable";
 
                       return (
                         <li
-                          key={recipe.id}
+                          key={entry.id}
                           className="rounded border-l-4 border-book-ochre bg-card p-4"
                         >
-                          <h2 className="font-bold">{recipe.title}</h2>
-                          <p className="text-sm">Added: {addedDate}</p>
+                          <h2 className="font-bold">{entry.title}</h2>
+                          <p className="text-sm">
+                            {entry.action}: {date}
+                          </p>
                         </li>
                       );
                     })}

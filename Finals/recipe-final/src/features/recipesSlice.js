@@ -4,6 +4,8 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
   fetchRecipes as fetchRecipesRequest,
   createRecipe as createRecipeRequest,
+  fetchHistory as fetchHistoryRequest,
+  deleteRecipeAndRecordHistory,
 } from "../api";
 
 //calls the api function. redux toolkit automatically creates
@@ -18,6 +20,15 @@ export const addRecipe = createAsyncThunk("recipes/add", async (recipe) =>
     ...recipe,
     createdAt: new Date().toISOString(),
   }),
+);
+
+export const loadDeletionHistory = createAsyncThunk(
+  "recipes/loadDeletionHistory",
+  async () => fetchHistoryRequest(),
+);
+
+export const deleteRecipe = createAsyncThunk("recipes/delete", async (recipe) =>
+  deleteRecipeAndRecordHistory(recipe),
 );
 
 //name identifies this slice in reduc action names such as recipes, load, pending
@@ -35,6 +46,11 @@ const recipesSlice = createSlice({
     error: null,
     saveStatus: "idle",
     saveError: null,
+    deleteStatus: "idle",
+    deleteError: null,
+    deletionHistory: [],
+    deletionHistoryStatus: "idle",
+    deletionHistoryError: null,
   },
   reducers: {},
   //handles those thunks' lifecycle actions.
@@ -67,6 +83,35 @@ const recipesSlice = createSlice({
       .addCase(addRecipe.rejected, (state, action) => {
         state.saveStatus = "failed";
         state.saveError = action.error.message ?? "Could not save recipe.";
+      })
+      .addCase(deleteRecipe.pending, (state) => {
+        state.deleteStatus = "loading";
+        state.deleteError = null;
+      })
+      .addCase(deleteRecipe.fulfilled, (state, action) => {
+        state.deleteStatus = "succeeded";
+        state.items = state.items.filter(
+          (recipe) => recipe.id !== action.payload.recipeId,
+        );
+        state.deletionHistory.push(action.payload.historyRecord);
+      })
+      .addCase(deleteRecipe.rejected, (state, action) => {
+        state.deleteStatus = "failed";
+        state.deleteError =
+          action.error.message ?? "Could not delete recipe from library.";
+      })
+      .addCase(loadDeletionHistory.pending, (state) => {
+        state.deletionHistoryStatus = "loading";
+        state.deletionHistoryError = null;
+      })
+      .addCase(loadDeletionHistory.fulfilled, (state, action) => {
+        state.deletionHistoryStatus = "succeeded";
+        state.deletionHistory = action.payload;
+      })
+      .addCase(loadDeletionHistory.rejected, (state, action) => {
+        state.deletionHistoryStatus = "failed";
+        state.deletionHistoryError =
+          action.error.message ?? "Could not load deletion history.";
       });
   },
 });
@@ -80,5 +125,12 @@ export const selectRecipesStatus = (state) => state.recipes.status;
 export const selectRecipesError = (state) => state.recipes.error;
 export const selectSaveStatus = (state) => state.recipes.saveStatus;
 export const selectSaveError = (state) => state.recipes.saveError;
+export const selectDeleteStatus = (state) => state.recipes.deleteStatus;
+export const selectDeleteError = (state) => state.recipes.deleteError;
+export const selectDeletionHistory = (state) => state.recipes.deletionHistory;
+export const selectDeletionHistoryStatus = (state) =>
+  state.recipes.deletionHistoryStatus;
+export const selectDeletionHistoryError = (state) =>
+  state.recipes.deletionHistoryError;
 //is the reducer that store.js registers under recipes. That is why selectors use state.recipes
 export default recipesSlice.reducer;
