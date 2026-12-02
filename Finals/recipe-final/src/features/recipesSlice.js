@@ -6,6 +6,7 @@ import {
   createRecipe as createRecipeRequest,
   fetchHistory as fetchHistoryRequest,
   deleteRecipeAndRecordHistory,
+  updateRecipeAndRecordHistory,
 } from "../api";
 
 //calls the api function. redux toolkit automatically creates
@@ -20,6 +21,23 @@ export const addRecipe = createAsyncThunk("recipes/add", async (recipe) =>
     ...recipe,
     createdAt: new Date().toISOString(),
   }),
+);
+
+//recieves the edited recipe from the form, adds an "updatedAt" timestamp,
+// saves it, and records the edit in history.
+export const editRecipe = createAsyncThunk(
+  "recipes/edit",
+  async (recipe, { getState }) => {
+    // The recipe as it was BEFORE this edit, to remember its old title.
+    const previous = getState().recipes.items.find(
+      (item) => item.id === recipe.id,
+    );
+
+    return updateRecipeAndRecordHistory(
+      { ...recipe, updatedAt: new Date().toISOString() },
+      previous?.title ?? recipe.title,
+    );
+  },
 );
 
 export const loadDeletionHistory = createAsyncThunk(
@@ -112,6 +130,28 @@ const recipesSlice = createSlice({
         state.deletionHistoryStatus = "failed";
         state.deletionHistoryError =
           action.error.message ?? "Could not load deletion history.";
+      })
+      .addCase(editRecipe.pending, (state) => {
+        state.saveStatus = "loading";
+        state.saveError = null;
+      })
+      .addCase(editRecipe.fulfilled, (state, action) => {
+        state.saveStatus = "succeeded";
+        const { recipe, historyRecord } = action.payload;
+        //find the recipe with the same id and swap in the updated version
+        const index = state.items.findIndex((item) => item.id === recipe.id);
+        if (index !== -1) {
+          state.items[index] = recipe;
+        }
+        // add the edit to history right away (no reload needed)
+        if (historyRecord) {
+          state.deletionHistory.push(historyRecord);
+        }
+      })
+      .addCase(editRecipe.rejected, (state, action) => {
+        state.saveStatus = "failed";
+        state.saveError =
+          action.error.message ?? "Could not update the recipe.";
       });
   },
 });

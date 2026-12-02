@@ -2,7 +2,7 @@
   "recipes": [
     {
       "imageUrl": "",
-      "title": "pasta",
+      "title": "Pasta",
       "cookingTime": "under 15 min",
       "ingredients": [
         "water",
@@ -16,7 +16,26 @@
         "heat up the tomato sauce and than toss the pasta into it"
       ],
       "createdAt": "2026-12-02T00:58:16.002Z",
-      "id": 1
+      "id": 1,
+      "updatedAt": "2026-12-02T04:26:45.437Z"
+    },
+    {
+      "imageUrl": "",
+      "title": "Mash Potatoes with Gravy",
+      "cookingTime": "15-30 min",
+      "ingredients": [
+        "potato",
+        "water",
+        "butter"
+      ],
+      "instructions": [
+        "boil the potato until soft",
+        "mash it",
+        "and miss in butter"
+      ],
+      "createdAt": "2026-12-02T02:31:54.946Z",
+      "id": 2,
+      "updatedAt": "2026-12-02T04:34:02.968Z"
     }
   ],
   "history": [
@@ -26,6 +45,14 @@
       "createdAt": "2026-12-02T00:56:31.950Z",
       "deletedAt": "2026-12-02T00:57:17.551Z",
       "id": 1
+    },
+    {
+      "type": "edited",
+      "editedRecipeKey": 2,
+      "title": "Mash Potatoes with Gravy",
+      "previousTitle": "Mash Potatoes",
+      "editedAt": "2026-12-02T04:34:02.968Z",
+      "id": 2
     }
   ]
 }

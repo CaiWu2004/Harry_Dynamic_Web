@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   addRecipe,
+  editRecipe,
   selectSaveError,
   selectSaveStatus,
 } from "../features/recipesSlice";
@@ -14,10 +15,29 @@ const createEmptyRecipe = () => ({
   instructions: Array(3).fill(""),
 });
 
+//Tirns a saved recipe into the shape the form uses.
+// Ingredients/instructions may be saved as an array OR a single string,
+//so both are handle. Lists are padded to at least 3 boxes, like a new form
+const toLines = (value, separator) => {
+  const lines = Array.isArray(value)
+    ? value
+    : String(value ?? "").split(separator);
+  const cleaned = lines.map((line) => String(line).trim()).filter(Boolean);
+  return [...cleaned, "", "", ""].slice(0, Math.max(cleaned.length, 3));
+};
+
+const toFormRecipe = (savedRecipe) => ({
+  imageUrl: savedRecipe.imageUrl ?? "",
+  title: savedRecipe.title ?? "",
+  cookingTime: savedRecipe.cookingTime ?? "",
+  ingredients: toLines(savedRecipe.ingredients, ","),
+  instructions: toLines(savedRecipe.instructions, "\n"),
+});
+
 // RecipeForm: the "Add a Recipe" pop-up, opened by the ☰ button in App.jsx.
 // onClose (from App.jsx) closes the pop-up; it's called by the × button,
 // the Escape key, and after the recipe saves successfully.
-function RecipeForm({ onClose }) {
+function RecipeForm({ onClose, recipeToEdit = null }) {
   const dispatch = useDispatch();
   // The form element, focused when the pop-up opens.
   const formRef = useRef(null);
@@ -25,7 +45,12 @@ function RecipeForm({ onClose }) {
   const saveStatus = useSelector(selectSaveStatus);
   //lets it display an error if saving fails
   const saveError = useSelector(selectSaveError);
-  const [recipe, setRecipe] = useState(createEmptyRecipe);
+  //editing: start with the recipe's current value. Adding: start empty
+  const [recipe, setRecipe] = useState(() =>
+    recipeToEdit ? toFormRecipe(recipeToEdit) : createEmptyRecipe(),
+  );
+  //true when this form is editing an existing recipe
+  const isEditing = Boolean(recipeToEdit);
   const [validationError, setValidationError] = useState("");
 
   // On open: move focus into the form and let Escape close it.
@@ -102,19 +127,27 @@ function RecipeForm({ onClose }) {
 
     setValidationError("");
 
+    // The values from the form, cleaned up above.
+    const formValues = {
+      imageUrl: recipe.imageUrl,
+      title,
+      cookingTime: recipe.cookingTime,
+      ingredients,
+      instructions,
+    };
+
+    // Editing: keep everything about the saved recipe (id, createdAt, ...)
+    // and put the new form values on top. Adding: just the form values.
+    const thunk = isEditing ? editRecipe : addRecipe;
     const result = await dispatch(
-      addRecipe({
-        imageUrl: recipe.imageUrl,
-        title,
-        cookingTime: recipe.cookingTime,
-        ingredients,
-        instructions,
-      }),
+      isEditing
+        ? editRecipe({ ...recipeToEdit, ...formValues })
+        : addRecipe(formValues),
     );
 
-    // Saved: clear the form and close the pop-up. The new book shows up
-    // on the shelf because addRecipe adds it to the Redux store.
-    if (addRecipe.fulfilled.match(result)) {
+    // Saved: clear the form and close the pop-up. Redux updates the shelf
+    // (addRecipe adds a new book, editRecipe swaps in the edited one).
+    if (thunk.fulfilled.match(result)) {
       setRecipe(createEmptyRecipe());
       onClose();
     }
@@ -142,7 +175,7 @@ function RecipeForm({ onClose }) {
       </button>
 
       <h2 id="recipe-form-title" className="mb-4 text-xl font-bold">
-        Add a Recipe
+        {isEditing ? "Edit Recipe" : "Add a Recipe"}
       </h2>
       <label htmlFor="recipe-title" className="mb-3 block">
         <span className="mb-1 block">Recipe Name</span>
@@ -252,7 +285,7 @@ function RecipeForm({ onClose }) {
         disabled={isSaving}
         className="rounded bg-book-rust px-4 py-2 font-semibold text-card disabled:opacity-60"
       >
-        {isSaving ? "Saving..." : "Save Recipe"}
+        {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Save Recipe"}
       </button>
     </form>
   );

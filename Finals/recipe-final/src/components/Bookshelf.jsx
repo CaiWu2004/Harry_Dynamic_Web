@@ -9,7 +9,7 @@
 // Where it pushes to: it only passes the clicked recipe down to
 // RecipeFlipbook.jsx as props. Nothing is dispatched to Redux or sent to the
 // server from here. Visual styles live in index.css under "Bookshelf".
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   deleteRecipe,
@@ -17,6 +17,7 @@ import {
   selectDeleteError,
 } from "../features/recipesSlice";
 import RecipeFlipBook from "./RecipeFlipbook";
+import RecipeForm from "./RecipeForm";
 
 // Spine colors, reused in order (book 7 gets color 1 again).
 // The chosen color is also handed to the open book so its cover matches.
@@ -30,8 +31,14 @@ const bookColors = [
 ];
 
 function Bookshelf({ recipes }) {
-  // Which recipe is open (null = no book open, so the flipbook isn't rendered).
-  const [selectedRecipe, setSelectedRecipe] = useState(null);
+  // The id of the open recipe (null = no book open).
+  // We store only the id and look the recipe up from `recipes` every render,
+  // so after an edit the open book shows the updated recipe right away.
+  const [selectedRecipeId, setSelectedRecipeId] = useState(null);
+  const selectedRecipe =
+    recipes.find((recipe) => recipe.id === selectedRecipeId) ?? null;
+  // true while the edit form is open on top of the book
+  const [isEditing, setIsEditing] = useState(false);
   // Spine color of the clicked book, passed to RecipeFlipBook as bookColor.
   const [selectedBookColor, setSelectedBookColor] = useState(null);
   // The clicked book's <button>, so keyboard focus can return to it on close.
@@ -52,7 +59,7 @@ function Bookshelf({ recipes }) {
   // starts the opening animation (book-present / book-cover-open in index.css).
   const handleBookSelect = (recipe, index, event) => {
     selectedBookRef.current = event.currentTarget;
-    setSelectedRecipe(recipe);
+    setSelectedRecipeId(recipe.id);
     setSelectedBookColor(bookColors[index % bookColors.length]);
   };
   //pop up that ask if you want to delete the recipe. If yes, dispatch the deleteRecipe thunk.
@@ -85,10 +92,19 @@ function Bookshelf({ recipes }) {
   // or a click on the dark backdrop). Unmounts the book and puts focus back
   // on the shelf book that was opened.
   const closeFlipbook = () => {
-    setSelectedRecipe(null);
+    setSelectedRecipeId(null);
     setSelectedBookColor(null);
     requestAnimationFrame(() => selectedBookRef.current?.focus());
   };
+
+  // Passed to RecipeFlipBook as onEdit: the Edit button opens the form.
+  const openEditForm = () => setIsEditing(true);
+
+  // Passed to RecipeForm as onClose (× button, Escape, or a successful save).
+  // useCallback keeps the same function between renders, so the form's setup
+  // (focus + Escape listener) doesn't re-run while you type. Same reason as
+  // closeForm in App.jsx.
+  const closeEditForm = useCallback(() => setIsEditing(false), []);
 
   useEffect(() => {
     if (!contextMenu) return undefined;
@@ -214,14 +230,26 @@ function Bookshelf({ recipes }) {
           Could not delete recipe: {deleteError}
         </p>
       )}
-      {/* The open book. Only rendered while a recipe is selected, so the
-          opening animation plays fresh every time a book is clicked. */}
       {selectedRecipe && (
-        <RecipeFlipBook
-          recipe={selectedRecipe}
-          bookColor={selectedBookColor}
-          onClose={closeFlipbook}
-        />
+        // inert while editing: the book behind the form can't be clicked or
+        // tabbed to (same idea as the add form in App.jsx).
+        <div inert={isEditing}>
+          <RecipeFlipBook
+            recipe={selectedRecipe}
+            bookColor={selectedBookColor}
+            onClose={closeFlipbook}
+            onEdit={openEditForm}
+            isEditing={isEditing}
+          />
+        </div>
+      )}
+
+      {/* Edit form, on top of the open book. recipeToEdit makes RecipeForm
+          start filled in and save with editRecipe (see RecipeForm.jsx). */}
+      {isEditing && selectedRecipe && (
+        <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-ink/60 p-4 sm:items-center">
+          <RecipeForm recipeToEdit={selectedRecipe} onClose={closeEditForm} />
+        </div>
       )}
     </section>
   );

@@ -56,20 +56,36 @@ function App() {
       action: "Added",
       timestamp: recipe.createdAt,
     })),
-    ...deletionHistory.flatMap((entry) => [
-      {
-        id: `deleted-added-${entry.id}`,
-        title: entry.title,
-        action: "Added",
-        timestamp: entry.createdAt,
-      },
-      {
-        id: `deleted-${entry.id}`,
-        title: entry.title,
-        action: "Deleted",
-        timestamp: entry.deletedAt,
-      },
-    ]),
+    ...deletionHistory.flatMap((entry) =>
+      entry.type === "edited"
+        ? // an edit: one "Edited" entry
+          [
+            {
+              id: `edited-${entry.id}`,
+              title: entry.title,
+              action:
+                entry.previousTitle && entry.previousTitle !== entry.title
+                  ? `Edited (renamed from "${entry.previousTitle}")`
+                  : "Edited",
+              timestamp: entry.editedAt,
+            },
+          ]
+        : // a deletion (older records have no type): "Added" + "Deleted"
+          [
+            {
+              id: `deleted-added-${entry.id}`,
+              title: entry.title,
+              action: "Added",
+              timestamp: entry.createdAt,
+            },
+            {
+              id: `deleted-${entry.id}`,
+              title: entry.title,
+              action: "Deleted",
+              timestamp: entry.deletedAt,
+            },
+          ],
+    ),
   ].sort((first, second) => {
     const firstTime = Date.parse(first.timestamp ?? "");
     const secondTime = Date.parse(second.timestamp ?? "");

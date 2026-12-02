@@ -13,6 +13,7 @@
 //   left page  = recipe image filling the whole page
 //   right page = title, time, ingredients, instructions (scrolls on its own)
 import { useEffect, useRef } from "react";
+import RecipeImage from "./RecipeImages";
 
 // Turns ingredients/instructions into a clean array whether the recipe stored
 // them as an array or as one string (split on "," or new lines).
@@ -24,7 +25,13 @@ const toItems = (value, separator) => {
   return items.map((item) => String(item).trim()).filter(Boolean);
 };
 
-function RecipeFlipBook({ recipe, bookColor = "#8b5e3c", onClose }) {
+function RecipeFlipBook({
+  recipe,
+  bookColor = "#8b5e3c",
+  onClose,
+  onEdit,
+  isEditing = false,
+}) {
   // The dialog element, focused on open so keyboard/screen-reader users land
   // inside the book.
   const dialogRef = useRef(null);
@@ -32,11 +39,11 @@ function RecipeFlipBook({ recipe, bookColor = "#8b5e3c", onClose }) {
   const ingredients = toItems(recipe.ingredients, ",");
   const instructions = toItems(recipe.instructions, "\n");
 
-  // On open: listen for Escape (calls onClose -> Bookshelf closes the book)
-  // and move focus into the dialog. The listener is removed on close.
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
+      // While the edit form is open on top, Escape belongs to the form,
+      // so the book stays open.
+      if (event.key === "Escape" && !isEditing) {
         onClose();
       }
     };
@@ -47,27 +54,7 @@ function RecipeFlipBook({ recipe, bookColor = "#8b5e3c", onClose }) {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
-
-  // Draws the recipe image, or a "Recipe image" placeholder if the recipe has
-  // no imageUrl. sizeClass decides its shape: "h-full" fills the left page,
-  // "aspect-[16/9]" is the smaller banner used on phones.
-  const renderImage = (sizeClass) =>
-    recipe.imageUrl ? (
-      <img
-        src={recipe.imageUrl}
-        alt={recipe.title}
-        className={`${sizeClass} w-full rounded object-cover`}
-      />
-    ) : (
-      <div
-        role="img"
-        aria-label="Recipe image placeholder"
-        className={`${sizeClass} flex w-full items-center justify-center rounded bg-paper text-ink/70`}
-      >
-        Recipe image
-      </div>
-    );
+  }, [onClose, isEditing]);
 
   // Clicking the dark area around the book (not the book itself) closes it.
   const handleBackdropMouseDown = (event) => {
@@ -106,15 +93,16 @@ function RecipeFlipBook({ recipe, bookColor = "#8b5e3c", onClose }) {
             {/* Left page: the recipe image filling the page. Hidden on phones
                 (see the @media rule in index.css). */}
             <div className="book-page book-page-left">
-              {renderImage("h-full")}
+              <RecipeImage
+                title={recipe.title}
+                imageUrl={recipe.imageUrl}
+                className="h-full"
+              />
             </div>
 
             {/* Right page: all the recipe text. Scrolls by itself if the
                 recipe is long. */}
             <div className="book-page book-page-right space-y-5 p-5 sm:p-8">
-              {/* Phones show one page, so the image goes on top there. */}
-              <div className="md:hidden">{renderImage("aspect-[16/9]")}</div>
-
               {/* id is referenced by the dialog's aria-labelledby. */}
               <h2 id="flipbook-title" className="font-serif text-3xl font-bold">
                 {recipe.title}
@@ -190,6 +178,16 @@ function RecipeFlipBook({ recipe, bookColor = "#8b5e3c", onClose }) {
             </div>
           </div>
         </div>
+
+        {/* Edit button: calls onEdit -> Bookshelf opens the recipe form
+            pre-filled with this recipe. */}
+        <button
+          type="button"
+          onClick={onEdit}
+          className="absolute -top-3 right-12 z-10 flex h-9 items-center rounded-full bg-card px-4 text-sm font-semibold text-ink shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card"
+        >
+          Edit
+        </button>
 
         {/* Close button: calls onClose -> Bookshelf's closeFlipbook. */}
         <button
