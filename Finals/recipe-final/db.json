@@ -21,21 +21,22 @@
     },
     {
       "imageUrl": "",
-      "title": "Mash Potatoes with Gravy",
+      "title": "Mash Potatoes",
       "cookingTime": "15-30 min",
       "ingredients": [
-        "potato",
-        "water",
-        "butter"
+        "Butter",
+        "Cream/Milk",
+        "Potatoe's",
+        "Seasonings"
       ],
       "instructions": [
-        "boil the potato until soft",
-        "mash it",
-        "and miss in butter"
+        "Peel the Potatoes",
+        "Cut them into quarters and place them into cold salted water in a large pot",
+        "Boil the Potatoes until tender. About 15 Minutes",
+        "Once drain, mash the potatoes with a hand masher and with melted butter."
       ],
-      "createdAt": "2026-12-02T02:31:54.946Z",
-      "id": 2,
-      "updatedAt": "2026-12-02T04:34:02.968Z"
+      "createdAt": "2026-12-02T04:40:03.267Z",
+      "id": 3
     }
   ],
   "history": [
@@ -53,6 +54,13 @@
       "previousTitle": "Mash Potatoes",
       "editedAt": "2026-12-02T04:34:02.968Z",
       "id": 2
+    },
+    {
+      "deletedRecipeKey": 2,
+      "title": "Mash Potatoes with Gravy",
+      "createdAt": "2026-12-02T02:31:54.946Z",
+      "deletedAt": "2026-12-02T04:40:19.965Z",
+      "id": 3
     }
   ]
 }
