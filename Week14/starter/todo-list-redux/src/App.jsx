@@ -21,7 +21,7 @@ const App = () => {
   //compare this with last class. No try, no catch, no api import, and no
   //decision about which action to dispatch. Say what you want to happen.
   useEffect(() => {
-    dispatch(fetchTodos);
+    dispatch(fetchTodos());
   }, [dispatch]);
 
   return (
