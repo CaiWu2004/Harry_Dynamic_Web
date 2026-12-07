@@ -32,7 +32,7 @@ Rebuild my Midterm recipe library as a React app using Redux. Add a recipe histo
 - [x] Show the recipe title on the cover, with ingredients and instructions on pages.
 - [ ] Allow page turning; close the flipbook when clicking outside or pressing Escape.
 - [ ] Support keyboard and touch navigation; do not rely on hover alone.
-- [x] Give the flipbook dialog accessible labels and restore focus to the selected book when it closes.
+- [ ] Give the flipbook dialog accessible labels and restore focus to the selected book when it closes.
 
 ## Redux
 

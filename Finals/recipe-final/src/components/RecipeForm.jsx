@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   addRecipe,
   editRecipe,
+  resetSaveStatus,
   selectSaveError,
   selectSaveStatus,
 } from "../features/recipesSlice";
@@ -53,6 +54,10 @@ function RecipeForm({ onClose, recipeToEdit = null }) {
   const isEditing = Boolean(recipeToEdit);
   const [validationError, setValidationError] = useState("");
 
+  //when this form opens, clear any old save error from prvious form.
+  useEffect(() => {
+    dispatch(resetSaveStatus());
+  }, [dispatch]);
   // On open: move focus into the form and let Escape close it.
   useEffect(() => {
     const handleKeyDown = (event) => {

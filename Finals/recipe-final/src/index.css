@@ -134,7 +134,9 @@
   --case-pad: 12px;
   position: relative;
   width: min(1040px, 100%);
-  height: min(680px, 86vh);
+  /* 100vh - 7rem leaves room above the book for the Delete/Edit/× buttons,
+     which sit on top of it (see RecipeFlipbook.jsx). */
+  height: min(680px, calc(100vh - 7rem));
   transform-style: preserve-3d;
   animation: book-present 1350ms both;
 }

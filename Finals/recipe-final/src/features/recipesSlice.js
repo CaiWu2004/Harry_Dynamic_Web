@@ -70,7 +70,14 @@ const recipesSlice = createSlice({
     deletionHistoryStatus: "idle",
     deletionHistoryError: null,
   },
-  reducers: {},
+  reducers: {
+    //Clears an old save result, so a newly opened form starts fresh
+    //instead of showing the error from a previous failed save
+    resetSaveStatus: (state) => {
+      state.saveStatus = "idle";
+      state.saveError = null;
+    },
+  },
   //handles those thunks' lifecycle actions.
   //  pending marks a request in progress,
   // fulfilled updates state with the server response,
@@ -172,5 +179,7 @@ export const selectDeletionHistoryStatus = (state) =>
   state.recipes.deletionHistoryStatus;
 export const selectDeletionHistoryError = (state) =>
   state.recipes.deletionHistoryError;
+//createSlice makes an action creator for each reducer above
+export const { resetSaveStatus } = recipesSlice.actions;
 //is the reducer that store.js registers under recipes. That is why selectors use state.recipes
 export default recipesSlice.reducer;

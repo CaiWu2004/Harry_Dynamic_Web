@@ -13,7 +13,7 @@
 //   left page  = recipe image filling the whole page
 //   right page = title, time, ingredients, instructions (scrolls on its own)
 import { useEffect, useRef } from "react";
-import RecipeImage from "./RecipeImages";
+import RecipeImage from "./RecipeImage";
 
 // Turns ingredients/instructions into a clean array whether the recipe stored
 // them as an array or as one string (split on "," or new lines).
@@ -31,6 +31,8 @@ function RecipeFlipBook({
   onClose,
   onEdit,
   isEditing = false,
+  onDelete,
+  isDeleting = false,
 }) {
   // The dialog element, focused on open so keyboard/screen-reader users land
   // inside the book.
@@ -78,7 +80,7 @@ function RecipeFlipBook({
         role="dialog"
         aria-modal="true"
         aria-labelledby="flipbook-title"
-        className="book-scene relative flex w-full max-w-[1040px] justify-center outline-none"
+        className="book-scene relative flex w-full max-w-260 justify-center outline-none"
       >
         {/* The whole book. .book-3d runs the book-present animation: it
             starts tilted with its page edges showing, turns to face you, then
@@ -179,22 +181,38 @@ function RecipeFlipBook({
           </div>
         </div>
 
-        {/* Edit button: calls onEdit -> Bookshelf opens the recipe form
-            pre-filled with this recipe. */}
-        <button
-          type="button"
-          onClick={onEdit}
-          className="absolute -top-3 right-12 z-10 flex h-9 items-center rounded-full bg-card px-4 text-sm font-semibold text-ink shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card"
-        >
-          Edit
-        </button>
+        {/* Delete and Edit buttons, side by side above the book.
+            Both are normal buttons, so they work with touch, mouse and
+            keyboard (Tab + Enter), unlike the right-click menu. */}
+        <div className="absolute -top-12 right-12 z-10 flex gap-2">
+          {/* Delete: calls onDelete -> Bookshelf asks to confirm, then
+              deletes the recipe and closes the book. */}
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={isDeleting}
+            className="flex h-9 items-center rounded-full bg-card px-4 text-sm font-semibold text-red-800 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card disabled:opacity-60"
+          >
+            {isDeleting ? "Deleting..." : "Delete"}
+          </button>
+
+          {/* Edit: calls onEdit -> Bookshelf opens the recipe form
+              pre-filled with this recipe. */}
+          <button
+            type="button"
+            onClick={onEdit}
+            className="flex h-9 items-center rounded-full bg-card px-4 text-sm font-semibold text-ink shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card"
+          >
+            Edit
+          </button>
+        </div>
 
         {/* Close button: calls onClose -> Bookshelf's closeFlipbook. */}
         <button
           type="button"
           onClick={onClose}
           aria-label="Close recipe"
-          className="absolute -top-3 right-0 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-card text-xl text-ink shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card"
+          className="absolute -top-12 right-0 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-card text-xl text-ink shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card"
         >
           ×
         </button>

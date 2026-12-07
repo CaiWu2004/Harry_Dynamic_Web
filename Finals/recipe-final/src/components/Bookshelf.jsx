@@ -100,6 +100,29 @@ function Bookshelf({ recipes }) {
   // Passed to RecipeFlipBook as onEdit: the Edit button opens the form.
   const openEditForm = () => setIsEditing(true);
 
+  // Passed to RecipeFlipBook as onDelete: the Delete button in the open book.
+  // Works on touch screens and with the keyboard (the right-click menu doesn't).
+  const deleteOpenRecipe = async () => {
+    if (!selectedRecipe) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the recipe "${selectedRecipe.title}"? This action cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    const result = await dispatch(deleteRecipe(selectedRecipe));
+
+    if (deleteRecipe.fulfilled.match(result)) {
+      // The recipe is gone, so close the book.
+      setSelectedRecipeId(null);
+      setSelectedBookColor(null);
+    } else {
+      // The book covers the shelf, where delete errors normally appear,
+      // so show this one in a pop-up instead.
+      window.alert(`Could not delete recipe: ${result.error.message}`);
+    }
+  };
+
   // Passed to RecipeForm as onClose (× button, Escape, or a successful save).
   // useCallback keeps the same function between renders, so the form's setup
   // (focus + Escape listener) doesn't re-run while you type. Same reason as
@@ -153,9 +176,6 @@ function Bookshelf({ recipes }) {
                   onContextMenu={(event) =>
                     handleBookContextMenu(event, recipe)
                   }
-                  ref={
-                    selectedRecipe?.id === recipe.id ? selectedBookRef : null
-                  }
                   aria-pressed={selectedRecipe?.id === recipe.id}
                   aria-label={`Select Recipe ${recipe.title}`}
                   className="shelf-book flex items-center justify-center px-2 text-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -192,7 +212,7 @@ function Bookshelf({ recipes }) {
           role="menu"
           aria-label={`Actions for ${contextMenu.recipe.title}`}
           onContextMenu={(event) => event.preventDefault()}
-          className="fixed z-[60] min-w-48 rounded border border-ink/20 bg-card p-1 text-ink shadow-xl"
+          className="fixed z-60 min-w-48 rounded border border-ink/20 bg-card p-1 text-ink shadow-xl"
           style={{
             left: contextMenu.x,
             top: contextMenu.y,
@@ -240,6 +260,8 @@ function Bookshelf({ recipes }) {
             onClose={closeFlipbook}
             onEdit={openEditForm}
             isEditing={isEditing}
+            onDelete={deleteOpenRecipe}
+            isDeleting={deleteStatus === "loading"}
           />
         </div>
       )}
@@ -247,7 +269,7 @@ function Bookshelf({ recipes }) {
       {/* Edit form, on top of the open book. recipeToEdit makes RecipeForm
           start filled in and save with editRecipe (see RecipeForm.jsx). */}
       {isEditing && selectedRecipe && (
-        <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-ink/60 p-4 sm:items-center">
+        <div className="fixed inset-0 z-60 flex items-start justify-center overflow-y-auto bg-ink/60 p-4 sm:items-center">
           <RecipeForm recipeToEdit={selectedRecipe} onClose={closeEditForm} />
         </div>
       )}
