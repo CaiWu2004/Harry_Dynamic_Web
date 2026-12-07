@@ -112,7 +112,7 @@ function App() {
             type="button"
             onClick={() => setIsFormOpen(true)}
             aria-expanded={isFormOpen}
-            aria-controls="recipe-form-panel"
+            aria-controls={isFormOpen ? "recipe-form-panel" : undefined}
             aria-label="Open recipe form"
             className="text-2xl"
           >

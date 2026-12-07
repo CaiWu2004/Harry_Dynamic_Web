@@ -31,8 +31,8 @@ Rebuild my Midterm recipe library as a React app using Redux. Add a recipe histo
 - [x] Open a 3D flipbook when a book is selected.
 - [x] Show the recipe title on the cover, with ingredients and instructions on pages.
 - [ ] Allow page turning; close the flipbook when clicking outside or pressing Escape.
-- [ ] Support keyboard and touch navigation; do not rely on hover alone.
-- [ ] Give the flipbook dialog accessible labels and restore focus to the selected book when it closes.
+- [x] Support keyboard and touch navigation; do not rely on hover alone.
+- [x] Give the flipbook dialog accessible labels and restore focus to the selected book when it closes.
 
 ## Redux
 
@@ -95,3 +95,24 @@ Each saved recipe should include:
 - [ ] Test history ordering and confirm editing does not change `createdAt`.
 - [ ] Test image-search success, no results, network failure, and rate limiting.
 - [x] Confirm no API key appears in frontend files or the built frontend.
+
+## Bug fixes
+
+Bugs found while building and testing. Checked = fixed and re-tested.
+
+- [x] History records were deleted by JSON Server together with the recipe (the `recipeId` field was renamed to `deletedRecipeKey`).
+- [x] The book cover stayed on top of the left page after the opening animation, hiding the recipe image.
+- [x] The edit form crashed or opened with empty ingredients (wrong `instructions` key and `.toSpliced` instead of `.slice`).
+- [x] Focus did not return to the selected book when the flipbook closed.
+- [x] An old save error appeared on a newly opened recipe form.
+- [x] Recipes could only be deleted with right-click, so touch and keyboard users could not delete.
+- [x] The Delete/Edit/× buttons floated at the window edge instead of the book (invalid `max-w-1040px` class).
+- [x] The Delete/Edit/× buttons were cut off at the top of short screens.
+- [x] Books overlapped each other on the shelf.
+- [x] The hamburger's `aria-controls` pointed to a missing element while the form was closed.
+- [x] The `RecipeImages.jsx` file name did not match its `RecipeImage` component.
+- [ ] Pressing Tab can move focus out of the open book into the page behind it.
+- [ ] Focus is lost after deleting a recipe from the open book.
+- [ ] Image search only works with `npm run dev`, because the proxy is part of the Vite dev server.
+- [ ] History shows a deleted recipe's "Added" entry under its last name instead of its original name.
+- [ ] The delete error under the shelf never clears after it appears.
