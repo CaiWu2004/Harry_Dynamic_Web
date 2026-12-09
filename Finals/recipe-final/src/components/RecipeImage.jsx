@@ -3,7 +3,7 @@
 // - Otherwise, search Unsplash with the recipe title and show the first result.
 // Props come from RecipeFlipbook.jsx: title, imageUrl, className (for sizing).
 import { useEffect, useState } from "react";
-import { searchRecipeImage } from "../api";
+import { searchRecipeImage } from "../unsplash";
 
 function RecipeImage({ title, imageUrl, className = "" }) {
   // The photo object from Unsplash (has urls, alt_description, user).

@@ -12,11 +12,11 @@ import { useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ShelfBook from "./ShelfBook";
 import BookContextMenu from "./BookContextMenu";
+import { deleteRecipe } from "../features/recipesSlice";
 import {
-  deleteRecipe,
   selectDeleteStatus,
   selectDeleteError,
-} from "../features/recipesSlice";
+} from "../features/recipesSelectors";
 import RecipeFlipBook from "./RecipeFlipbook";
 import RecipeForm from "./RecipeForm";
 

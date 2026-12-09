@@ -4,13 +4,12 @@ import { Link, NavLink, Route, Routes } from "react-router-dom";
 import RecipeForm from "./components/RecipeForm";
 import Bookshelf from "./components/Bookshelf";
 import HistoryPage from "./pages/HistoryPage";
+import { loadRecipes, loadHistory } from "./features/recipesSlice";
 import {
-  loadRecipes,
   selectRecipes,
   selectRecipesError,
   selectRecipesStatus,
-  loadDeletionHistory,
-} from "./features/recipesSlice";
+} from "./features/recipesSelectors";
 
 function App() {
   const dispatch = useDispatch();
@@ -41,7 +40,7 @@ function App() {
 
   useEffect(() => {
     dispatch(loadRecipes());
-    dispatch(loadDeletionHistory());
+    dispatch(loadHistory());
   }, [dispatch]);
 
   const navLinkClass = ({ isActive }) =>

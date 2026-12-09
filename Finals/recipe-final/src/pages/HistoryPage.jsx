@@ -9,9 +9,9 @@ import {
   selectHistoryEntries,
   selectRecipesStatus,
   selectRecipesError,
-  selectDeletionHistoryStatus,
-  selectDeletionHistoryError,
-} from "../features/recipesSlice";
+  selectHistoryStatus,
+  selectHistoryError,
+} from "../features/recipesSelectors";
 
 // "2026-12-08T15:04:00Z" -> "12/8/2026, 3:04:00 PM", or a fallback.
 const formatDate = (timestamp) => {
@@ -25,8 +25,8 @@ function HistoryPage() {
   const entries = useSelector(selectHistoryEntries);
   const recipesStatus = useSelector(selectRecipesStatus);
   const recipesError = useSelector(selectRecipesError);
-  const historyStatus = useSelector(selectDeletionHistoryStatus);
-  const historyError = useSelector(selectDeletionHistoryError);
+  const historyStatus = useSelector(selectHistoryStatus);
+  const historyError = useSelector(selectHistoryError);
 
   const isLoading = recipesStatus === "loading" || historyStatus === "loading";
   const isLoaded =

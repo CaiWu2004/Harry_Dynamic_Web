@@ -9,7 +9,8 @@
 // Dispatches: deleteRecipe (recipesSlice.js) when you confirm a delete.
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteRecipe, selectDeleteStatus } from "../features/recipesSlice";
+import { deleteRecipe } from "../features/recipesSlice";
+import { selectDeleteStatus } from "../features/recipesSelectors";
 
 function BookContextMenu({ recipe, x, y, onClose }) {
   const dispatch = useDispatch();

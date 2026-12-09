@@ -1,3 +1,10 @@
+1. What it's for, an who would use it
+2. How to run it
+3. The three skills
+4. One architecture decision
+5. What broke, and how did you worked it out
+6. What you'd add with another week
+
 # Recipe Library — Final Project Requirements
 
 ## Goal
