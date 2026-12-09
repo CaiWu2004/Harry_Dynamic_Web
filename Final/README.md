@@ -1,13 +1,22 @@
-1. What it's for, an who would use it
+# Recipe Library
+
+1. What it's for, and who would use it
+   1. This is a website that allows the user to submit a recipe of their liking and store it as a book on their own bookshelf. So anytime they want to find a recipe they can go back the book shelf to look for it. This app is mainly for college students who don't want to eat out or eat the school food and want their own, or parents who found recipe they like and want to try it out for themselves or for their children but can't at the moment.
 2. How to run it
+   1. To run this website/app you would need to run npm install, because node_modules is not on GitHub and the user would need to install it. You would also need your own API key, copy .env.example to .env.local and replace the placeholder with your own Unsplash key, in order to have images appear in the recipe book. Since this website/app uses json-server to store the recipes, you would need to run npm run server, and then npm run dev in another terminal to open the Vite app. Only with npm run dev will the photos actually load.
 3. The three skills
+   1. Redux Toolkit creates a store and slice that all the other components, like the shelf, form, and history, read from.
+   2. createAsyncThunk helps with creating the load, add, edit, and delete actions for the recipes, each with its own pending/fulfilled/rejected states and error handling, without me doing it individually in the buttons.
+   3. Selectors allow me to create the History page through selectHistoryEntries, which computes the History list from the recipes and history records using createSelector.
 4. One architecture decision
-5. What broke, and how did you worked it out
+   1. One architecture decision I made is that the open book stores only the recipe's id and looks the recipe up from the store, so that after an edit it can never show an old copy. I could have stored the whole recipe object when a book is clicked, but that would be a copy. That would mean that after an edit the store would have the new version, but the open book would still have the old one instead of replacing it with the new one. Storing only the id means there's one source of truth.
+5. What broke, and how I worked it out
+   1. One thing that broke was that because my history was tied to the recipe, it would vanish completely when I deleted a recipe from my bookshelf or when I reload the page. This was because json-server treated any field ending in Id as a link, so deleting the recipe also deleted the history records with recipeId. I found it by comparing db.json before and after a recipe delete. To fix it, I renamed the field to deletedRecipeKey.
 6. What you'd add with another week
+   1. If I had another week, I would add a photo upload feature where users can upload their own photos instead of relying on Unsplash. My code already gives priority to the user's uploaded image over Unsplash photos.
+   2. A separate proxy server, so photos work outside npm run dev.
 
-# Recipe Library — Final Project Requirements
-
-## Goal
+## Checklist
 
 Rebuild my Midterm recipe library as a React app using Redux. Add a recipe history page, image search, and an interactive bookshelf display.
 
@@ -68,7 +77,7 @@ Each saved recipe should include:
 - [ ] Show a fallback image if there are no results or image search fails; do not lose the recipe because image search failed.
 - [x] Call the image provider through a server-side proxy, never directly from browser code.
 - [x] Keep the provider API key in a server-only `.env` file; never expose it to React/Vite or commit it.
-- [ ] Ignore `.env` in Git and provide an `.env.example` with placeholder values only.
+- [x] Ignore `.env` in Git and provide an `.env.example` with placeholder values only.
 - [ ] Validate search input and return only the image data the app needs.
 - [ ] Limit proxy requests to 10 per IP per minute and return a clear rate-limit error.
 - [ ] Check the image provider’s own quota too; an IP limit does not cap total provider usage.
