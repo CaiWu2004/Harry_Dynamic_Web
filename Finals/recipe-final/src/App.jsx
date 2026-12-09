@@ -3,15 +3,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import RecipeForm from "./components/RecipeForm";
 import Bookshelf from "./components/Bookshelf";
+import HistoryPage from "./pages/HistoryPage";
 import {
   loadRecipes,
   selectRecipes,
   selectRecipesError,
   selectRecipesStatus,
   loadDeletionHistory,
-  selectDeletionHistory,
-  selectDeletionHistoryStatus,
-  selectDeletionHistoryError,
 } from "./features/recipesSlice";
 
 function App() {
@@ -22,9 +20,6 @@ function App() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   // The ☰ button, so focus can go back to it after the form closes.
   const formButtonRef = useRef(null);
-  const deletionHistory = useSelector(selectDeletionHistory);
-  const deletionHistoryStatus = useSelector(selectDeletionHistoryStatus);
-  const deletionHistoryError = useSelector(selectDeletionHistoryError);
 
   // Called by RecipeForm (× button, Escape key, or after a successful save).
   // useCallback keeps the same function between renders, so the form's
@@ -48,53 +43,6 @@ function App() {
     dispatch(loadRecipes());
     dispatch(loadDeletionHistory());
   }, [dispatch]);
-
-  const historyEntries = [
-    ...recipes.map((recipe, index) => ({
-      id: `active-added-${recipe.id}-${index}`,
-      title: recipe.title,
-      action: "Added",
-      timestamp: recipe.createdAt,
-    })),
-    ...deletionHistory.flatMap((entry) =>
-      entry.type === "edited"
-        ? // an edit: one "Edited" entry
-          [
-            {
-              id: `edited-${entry.id}`,
-              title: entry.title,
-              action:
-                entry.previousTitle && entry.previousTitle !== entry.title
-                  ? `Edited (renamed from "${entry.previousTitle}")`
-                  : "Edited",
-              timestamp: entry.editedAt,
-            },
-          ]
-        : // a deletion (older records have no type): "Added" + "Deleted"
-          [
-            {
-              id: `deleted-added-${entry.id}`,
-              title: entry.title,
-              action: "Added",
-              timestamp: entry.createdAt,
-            },
-            {
-              id: `deleted-${entry.id}`,
-              title: entry.title,
-              action: "Deleted",
-              timestamp: entry.deletedAt,
-            },
-          ],
-    ),
-  ].sort((first, second) => {
-    const firstTime = Date.parse(first.timestamp ?? "");
-    const secondTime = Date.parse(second.timestamp ?? "");
-
-    return (
-      (Number.isFinite(secondTime) ? secondTime : 0) -
-      (Number.isFinite(firstTime) ? firstTime : 0)
-    );
-  });
 
   const navLinkClass = ({ isActive }) =>
     isActive
@@ -154,52 +102,7 @@ function App() {
             }
           />
 
-          <Route
-            path="/history"
-            element={
-              <main className="p-6">
-                <h1 className="mb-6 text-3xl font-bold">Recipe History</h1>
-
-                {(status === "loading" ||
-                  deletionHistoryStatus === "loading") && (
-                  <p>Loading history...</p>
-                )}
-
-                {status === "failed" && <p role="alert">{error}</p>}
-
-                {deletionHistoryStatus === "failed" && (
-                  <p role="alert">{deletionHistoryError}</p>
-                )}
-
-                {status === "succeeded" &&
-                  deletionHistoryStatus === "succeeded" &&
-                  historyEntries.length === 0 && <p>No recipe history yet.</p>}
-
-                {historyEntries.length > 0 && (
-                  <ol className="space-y-3">
-                    {historyEntries.map((entry) => {
-                      const timestamp = Date.parse(entry.timestamp ?? "");
-                      const date = Number.isFinite(timestamp)
-                        ? new Date(timestamp).toLocaleString()
-                        : "Date unavailable";
-
-                      return (
-                        <li
-                          key={entry.id}
-                          className="rounded border-l-4 border-book-ochre bg-card p-4"
-                        >
-                          <h2 className="font-bold">{entry.title}</h2>
-                          <p className="text-sm">
-                            {entry.action}: {date}
-                          </p>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                )}
-              </main>
-            }
-          />
+          <Route path="/history" element={<HistoryPage />} />
 
           <Route
             path="*"

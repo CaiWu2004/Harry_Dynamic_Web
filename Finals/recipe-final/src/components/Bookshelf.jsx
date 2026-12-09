@@ -6,11 +6,12 @@
 //   --> recipesSlice.js loadRecipes thunk --> Redux store
 //   --> App.jsx useSelector(selectRecipes) --> <Bookshelf recipes={recipes} />
 //
-// Where it pushes to: it only passes the clicked recipe down to
-// RecipeFlipbook.jsx as props. Nothing is dispatched to Redux or sent to the
-// server from here. Visual styles live in index.css under "Bookshelf".
-import { useRef, useState, useEffect, useCallback } from "react";
+// Where it pushes to: the open book's Delete button dispatches deleteRecipe;
+// the right-click menu is in BookContextMenu.jsx. Styles: index.css "Bookshelf".
+import { useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import ShelfBook from "./ShelfBook";
+import BookContextMenu from "./BookContextMenu";
 import {
   deleteRecipe,
   selectDeleteStatus,
@@ -72,21 +73,6 @@ function Bookshelf({ recipes }) {
       y: Math.max(8, Math.min(event.clientY, window.innerHeight - 100)),
     });
   };
-  //to handle delete recipe
-  const handleDeleteRecipe = () => {
-    if (!contextMenu) return;
-
-    const { recipe } = contextMenu;
-    const confirmed = window.confirm(
-      `Are you sure you want to delete the recipe "${recipe.title}"? This action cannot be undone.`,
-    );
-
-    setContextMenu(null);
-
-    if (confirmed) {
-      dispatch(deleteRecipe(recipe));
-    }
-  };
 
   // Passed to RecipeFlipBook as onClose (called by the × button, Escape key,
   // or a click on the dark backdrop). Unmounts the book and puts focus back
@@ -129,24 +115,9 @@ function Bookshelf({ recipes }) {
   // closeForm in App.jsx.
   const closeEditForm = useCallback(() => setIsEditing(false), []);
 
-  useEffect(() => {
-    if (!contextMenu) return undefined;
-
-    const closeOnClick = () => setContextMenu(null);
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") {
-        setContextMenu(null);
-      }
-    };
-
-    window.addEventListener("click", closeOnClick);
-    window.addEventListener("keydown", closeOnEscape);
-
-    return () => {
-      window.removeEventListener("click", closeOnClick);
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [contextMenu]);
+  // Passed to BookContextMenu as onClose. useCallback keeps the same
+  // function between renders, so the menu's listeners aren't re-added.
+  const closeContextMenu = useCallback(() => setContextMenu(null), []);
 
   return (
     <section aria-label="Recipe bookshelf" className="mt-8">
@@ -167,39 +138,17 @@ function Bookshelf({ recipes }) {
           <ul className="shelf-row m-0 flex min-w-max list-none items-end gap-1.5 px-3">
             {recipes.map((recipe, index) => (
               <li key={recipe.id}>
-                {/* One book. .shelf-book (index.css) draws the spine shading,
-                    the cream bands, the book's top (::before) and the hover
-                    highlight (::after). There is no movement on hover. */}
-                <button
-                  type="button"
-                  onClick={(event) => handleBookSelect(recipe, index, event)}
+                <ShelfBook
+                  recipe={recipe}
+                  color={bookColors[index % bookColors.length]}
+                  height={bookHeights[index % bookHeights.length]}
+                  width={bookWidths[index % bookWidths.length]}
+                  isSelected={selectedRecipeId === recipe.id}
+                  onSelect={(event) => handleBookSelect(recipe, index, event)}
                   onContextMenu={(event) =>
                     handleBookContextMenu(event, recipe)
                   }
-                  aria-pressed={selectedRecipe?.id === recipe.id}
-                  aria-label={`Select Recipe ${recipe.title}`}
-                  className="shelf-book flex items-center justify-center px-2 text-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                  style={{
-                    // --book-color is read by .shelf-book in index.css.
-                    "--book-color": bookColors[index % bookColors.length],
-                    height: `${bookHeights[index % bookHeights.length]}px`,
-                    width: `${bookWidths[index % bookWidths.length]}px`,
-                  }}
-                >
-                  {/* Title written up the spine. max-h + overflow-hidden +
-                      text-ellipsis cut long titles off with "…" so they stay
-                      inside the spine (56px leaves room for the bands). */}
-                  <span
-                    className="relative max-h-[calc(100%-56px)] overflow-hidden text-ellipsis border-y-2 border-current py-3 text-xl font-semibold"
-                    style={{
-                      writingMode: "vertical-rl",
-                      transform: "rotate(180deg)",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {recipe.title}
-                  </span>
-                </button>
+                />
               </li>
             ))}
           </ul>
@@ -208,35 +157,12 @@ function Bookshelf({ recipes }) {
         </div>
       </div>
       {contextMenu && (
-        <div
-          role="menu"
-          aria-label={`Actions for ${contextMenu.recipe.title}`}
-          onContextMenu={(event) => event.preventDefault()}
-          className="fixed z-60 min-w-48 rounded border border-ink/20 bg-card p-1 text-ink shadow-xl"
-          style={{
-            left: contextMenu.x,
-            top: contextMenu.y,
-          }}
-        >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={handleDeleteRecipe}
-            disabled={deleteStatus === "loading"}
-            className="block w-full rounded px-3 py-2 text-left hover:bg-paper disabled:opacity-50"
-          >
-            Delete recipe
-          </button>
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => setContextMenu(null)}
-            className="block w-full rounded px-3 py-2 text-left hover:bg-paper"
-          >
-            Cancel
-          </button>
-        </div>
+        <BookContextMenu
+          recipe={contextMenu.recipe}
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={closeContextMenu}
+        />
       )}
 
       {deleteStatus === "loading" && (
@@ -276,5 +202,4 @@ function Bookshelf({ recipes }) {
     </section>
   );
 }
-
 export default Bookshelf;
