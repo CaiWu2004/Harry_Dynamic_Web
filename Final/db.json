@@ -4,7 +4,12 @@
       "imageUrl": "",
       "title": "Pasta",
       "cookingTime": "under 15 min",
-      "ingredients": ["water", "salt", "pasta", "tomato sauce"],
+      "ingredients": [
+        "water",
+        "salt",
+        "pasta",
+        "tomato sauce"
+      ],
       "instructions": [
         "boil and salt the water",
         "toss and cook the pasta",
@@ -18,7 +23,12 @@
       "imageUrl": "",
       "title": "Mash Potatoes",
       "cookingTime": "15-30 min",
-      "ingredients": ["Butter", "Cream/Milk", "Potatoe's", "Seasonings"],
+      "ingredients": [
+        "Butter",
+        "Cream/Milk",
+        "Potatoe's",
+        "Seasonings"
+      ],
       "instructions": [
         "Peel the Potatoes",
         "Cut them into quarters and place them into cold salted water in a large pot",
@@ -32,8 +42,13 @@
       "imageUrl": "",
       "title": "pizza",
       "cookingTime": "30-60 min",
-      "ingredients": ["dough", "cheese"],
-      "instructions": ["flatten dough"],
+      "ingredients": [
+        "dough",
+        "cheese"
+      ],
+      "instructions": [
+        "flatten dough"
+      ],
       "createdAt": "2026-12-02T23:38:12.443Z",
       "id": 4
     },
@@ -41,10 +56,52 @@
       "imageUrl": "",
       "title": "Roasted Turkey",
       "cookingTime": "over 60 min",
-      "ingredients": ["cranberries", "potatos", "turkey"],
-      "instructions": ["happy new years", "candy", "misitoe"],
+      "ingredients": [
+        "cranberries",
+        "potatos",
+        "turkey"
+      ],
+      "instructions": [
+        "happy new years",
+        "candy",
+        "misitoe"
+      ],
       "createdAt": "2026-12-09T03:31:28.889Z",
       "id": 5
+    },
+    {
+      "imageUrl": "",
+      "title": "starbucks frapp",
+      "cookingTime": "15-30 min",
+      "ingredients": [
+        "w",
+        "2",
+        "2"
+      ],
+      "instructions": [
+        "2",
+        "2",
+        "2"
+      ],
+      "createdAt": "2026-12-10T13:58:40.156Z",
+      "id": 6
+    },
+    {
+      "imageUrl": "",
+      "title": "turkey",
+      "cookingTime": "30-60 min",
+      "ingredients": [
+        "turkey",
+        "herbs",
+        "butter"
+      ],
+      "instructions": [
+        "1",
+        "2",
+        "3"
+      ],
+      "createdAt": "2026-12-10T14:12:19.870Z",
+      "id": 7
     }
   ],
   "history": [
